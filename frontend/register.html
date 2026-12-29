@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun | FlipPlay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-cinema-page flex flex-col">
+
+    <!-- Full-Bleed Cinema Poster Mosaic Wall -->
+    <div id="authPosterWall" class="auth-poster-wall" aria-hidden="true">
+        <img src="https://m.media-amazon.com/images/M/MV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGJhXkEyXkFqcGc@._V1_UX600_.jpg"
+            alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/479/1198409.jpg" alt="">
+        <img src="https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_UX600_.jpg"
+            alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/501/1253519.jpg" alt="">
+        <img src="https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_UX600_.jpg"
+            alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/608/1521905.jpg" alt="">
+        <img src="https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_UX600_.jpg"
+            alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/563/1409008.jpg" alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/632/1582290.jpg" alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/498/1246519.jpg" alt="">
+        <img src="https://m.media-amazon.com/images/M/MV5BNTEyNmEwOWUtYzkyOC00ZTQ4LTllZmUtMjk0Y2YwOGUzYjRiXkEyXkFqcGc@._V1_UX600_.jpg"
+            alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/48/122213.jpg" alt="">
+    </div>
+    <div class="auth-wall-scrim" aria-hidden="true"></div>
+
+    <!-- Minimalist Navbar -->
+    <header class="fp-navbar sticky top-0 z-40">
+        <div
+            class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-[72px] flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-3 shrink-0">
+                <span
+                    class="font-display text-2xl md:text-3xl italic font-semibold text-gold-gradient tracking-tight">FlipPlay</span>
+            </a>
+            <nav id="nav-actions" class="hidden md:flex items-center gap-5" aria-label="Navigasi utama"></nav>
+            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()"
+                class="md:hidden btn-ghost px-3 min-h-[44px] min-w-[44px]" aria-label="Buka menu navigasi"
+                aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                    aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#0E0E0E] px-5 py-4">
+            <div id="mobile-nav-actions" class="flex flex-col gap-2"></div>
+        </div>
+    </header>
+
+    <!-- Centered Netflix-Style Register Card -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-12">
+        <div class="auth-card w-full max-w-[500px] rounded-2xl p-7 sm:p-9 space-y-6">
+            <div class="space-y-1.5">
+                <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF65]">Registrasi Member</p>
+                <h1 class="text-3xl font-semibold text-[#F5F5F5] tracking-tight">
+                    Buat Akun <span class="font-display italic font-medium text-gold-gradient">FlipPlay</span>
+                </h1>
+                <p class="text-xs text-[#A3A3A3]">Pilih peran User untuk mengoleksi film, atau Creator untuk mengelola
+                    katalog di studio.</p>
+            </div>
+
+            <div id="regAlert" class="hidden p-3.5 text-xs rounded-lg border leading-relaxed" role="alert"></div>
+
+            <form id="registerForm" novalidate onsubmit="handleRegister(event)" class="space-y-4">
+                <div>
+                    <label for="name" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Nama Lengkap *</label>
+                    <input type="text" id="name" autocomplete="name" placeholder="Nama lengkap Anda" class="fp-input">
+                    <p id="error-name" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="email" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Email *</label>
+                        <input type="email" id="email" autocomplete="email" placeholder="nama@email.com"
+                            class="fp-input">
+                        <p id="error-email" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                    </div>
+
+                    <div>
+                        <label for="role" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Peran Akun *</label>
+                        <select id="role" class="fp-select">
+                            <option value="user">User (Kolektor)</option>
+                            <option value="creator">Creator (Studio)</option>
+                        </select>
+                        <p id="error-role" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="password" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Password *</label>
+                        <input type="password" id="password" autocomplete="new-password"
+                            placeholder="Minimal 6 karakter" class="fp-input">
+                        <p id="error-password" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                    </div>
+
+                    <div>
+                        <label for="password_confirmation"
+                            class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Konfirmasi Password *</label>
+                        <input type="password" id="password_confirmation" autocomplete="new-password"
+                            placeholder="Ulangi password" class="fp-input">
+                    </div>
+                </div>
+
+                <button type="submit" id="regBtn" class="btn-gold w-full text-xs mt-2">
+                    <span>Daftar Sekarang</span>
+                </button>
+            </form>
+
+            <div class="pt-4 border-t border-white/[0.08] text-center text-xs text-[#A3A3A3]">
+                Sudah memiliki akun FlipPlay?
+                <a href="login.html"
+                    class="text-[#D4AF65] hover:text-[#E8CA89] font-semibold hover:underline ml-1">Masuk di sini</a>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="hidden"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (AuthStore.isLoggedIn()) window.location.href = 'index.html';
+        });
+
+        function clearFieldErrors() {
+            ['name', 'email', 'role', 'password'].forEach(field => {
+                const input = document.getElementById(field);
+                const err = document.getElementById(`error-${field}`);
+                if (input) input.classList.remove('is-invalid');
+                if (err) { err.textContent = ''; err.classList.add('hidden'); }
+            });
+            document.getElementById('regAlert').classList.add('hidden');
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            clearFieldErrors();
+
+            const btn = document.getElementById('regBtn');
+            const alertBox = document.getElementById('regAlert');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span><span class="spinner"></span>Mendaftarkan...</span>';
+
+            const { ok, data } = await apiFetch('/auth/register', {
+                method: 'POST',
+                skipAuthRedirect: true,
+                body: JSON.stringify({
+                    name: document.getElementById('name').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    role: document.getElementById('role').value,
+                    password: document.getElementById('password').value,
+                    password_confirmation: document.getElementById('password_confirmation').value
+                })
+            });
+
+            if (!ok) {
+                if (data.errors) {
+                    Object.entries(data.errors).forEach(([field, msgs]) => {
+                        const input = document.getElementById(field);
+                        const errEl = document.getElementById(`error-${field}`);
+                        if (input) input.classList.add('is-invalid');
+                        if (errEl) { errEl.textContent = msgs[0]; errEl.classList.remove('hidden'); }
+                    });
+                }
+                alertBox.className = 'p-3.5 text-xs rounded-lg border bg-[#1D1113] border-[#EF4444]/80 text-[#FEE2E2] leading-relaxed';
+                alertBox.textContent = data.message || 'Registrasi gagal. Periksa kembali isian Anda.';
+                alertBox.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerHTML = '<span>Daftar Sekarang</span>';
+                return;
+            }
+
+            sessionStorage.setItem('fp_auth_success', 'Registrasi berhasil! Silakan masuk dengan akun yang baru dibuat.');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>

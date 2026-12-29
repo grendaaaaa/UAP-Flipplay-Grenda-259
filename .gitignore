@@ -1,0 +1,9 @@
+.env
+/flipplay-api/.env
+/flipplay-api/vendor/
+/flipplay-api/node_modules/
+/flipplay-api/public/storage
+/frontend/node_modules/
+%AppData%/
+.DS_Store
+Thumbs.db

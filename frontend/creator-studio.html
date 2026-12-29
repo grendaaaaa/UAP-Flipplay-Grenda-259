@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Studio | FlipPlay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <header class="fp-navbar sticky top-0 z-40">
+        <div
+            class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-[72px] flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-3 shrink-0">
+                <span
+                    class="font-display text-2xl md:text-3xl italic font-semibold text-gold-gradient tracking-tight">FlipPlay</span>
+            </a>
+            <nav id="nav-actions" class="hidden md:flex items-center gap-5" aria-label="Navigasi utama"></nav>
+            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()"
+                class="md:hidden btn-ghost px-3 min-h-[44px] min-w-[44px]" aria-label="Buka menu navigasi"
+                aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                    aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#0E0E0E] px-5 py-4">
+            <div id="mobile-nav-actions" class="flex flex-col gap-2"></div>
+        </div>
+    </header>
+
+    <main id="studioWrapper"
+        class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-8 md:py-10 space-y-8">
+
+        <!-- Studio Header Banner + Live API Counts -->
+        <section class="studio-banner-photo rounded-xl p-6 md:p-9 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF65] mb-1.5">Manajemen Katalog
+                    </p>
+                    <h1 class="text-3xl md:text-4xl font-semibold text-[#F5F5F5] tracking-tight">
+                        FlipPlay <span class="font-display italic font-medium text-gold-gradient">Creator Studio</span>
+                    </h1>
+                    <p class="text-xs md:text-sm text-[#A3A3A3] mt-2 max-w-2xl">
+                        Tambahkan konten baru beserta poster cover melalui FormData, perbarui detail, atau hapus media
+                        dari katalog secara langsung.
+                    </p>
+                </div>
+                <a href="index.html" class="btn-ghost text-xs font-medium self-start md:self-auto shrink-0">
+                    Lihat Halaman Utama
+                </a>
+            </div>
+
+            <!-- Real Live Catalog Breakdown from API -->
+            <div id="studioStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/[0.08]">
+                <div class="bg-[#090909]/70 border border-white/[0.08] rounded-lg px-4 py-3">
+                    <span class="text-[11px] text-[#A3A3A3] block">Total Katalog</span>
+                    <strong id="statTotal" class="text-xl font-bold text-[#D4AF65] tabular-nums">-</strong>
+                </div>
+                <div class="bg-[#090909]/70 border border-white/[0.08] rounded-lg px-4 py-3">
+                    <span class="text-[11px] text-[#A3A3A3] block">Movies</span>
+                    <strong id="statMovies" class="text-xl font-bold text-[#F5F5F5] tabular-nums">-</strong>
+                </div>
+                <div class="bg-[#090909]/70 border border-white/[0.08] rounded-lg px-4 py-3">
+                    <span class="text-[11px] text-[#A3A3A3] block">Series</span>
+                    <strong id="statSeries" class="text-xl font-bold text-[#F5F5F5] tabular-nums">-</strong>
+                </div>
+                <div class="bg-[#090909]/70 border border-white/[0.08] rounded-lg px-4 py-3">
+                    <span class="text-[11px] text-[#A3A3A3] block">Anime</span>
+                    <strong id="statAnime" class="text-xl font-bold text-[#F5F5F5] tabular-nums">-</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error Banner (403 Forbidden) -->
+        <div id="studioErrorBanner"
+            class="hidden border border-[#EF4444]/80 bg-[#1D1113] p-5 rounded-lg text-sm text-[#FEE2E2]" role="alert">
+        </div>
+
+        <!-- Workspace Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Sticky Form Tambah / Edit Konten -->
+            <section class="lg:col-span-5 lg:sticky lg:top-24 fp-panel p-6 md:p-7 rounded-xl space-y-5">
+                <div class="border-b border-white/[0.08] pb-3.5 flex items-center justify-between">
+                    <h2 id="formTitle" class="text-xl font-semibold text-[#F5F5F5]">
+                        Tambah <span class="font-display italic font-medium text-gold-gradient">Konten Baru</span>
+                    </h2>
+                    <button type="button" id="cancelEditBtn" onclick="resetForm()"
+                        class="hidden text-xs font-medium text-[#D4AF65] hover:text-[#E8CA89] hover:underline py-1">
+                        Batal Edit
+                    </button>
+                </div>
+
+                <div id="formAlert" class="hidden p-3.5 text-xs rounded-md border leading-relaxed" role="alert"></div>
+
+                <form id="mediaForm" novalidate onsubmit="submitMedia(event)" class="space-y-4">
+                    <input type="hidden" id="edit_id">
+
+                    <div>
+                        <label for="title" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Judul Media *</label>
+                        <input type="text" id="title" placeholder="Contoh: The Godfather" class="fp-input">
+                        <p id="error-title" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="type" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Tipe *</label>
+                            <select id="type" class="fp-select">
+                                <option value="Movie">Movie</option>
+                                <option value="Series">Series</option>
+                                <option value="Anime">Anime</option>
+                                <option value="Podcast">Podcast</option>
+                                <option value="Music">Music</option>
+                                <option value="Book">Book</option>
+                            </select>
+                            <p id="error-type" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                        </div>
+                        <div>
+                            <label for="genre" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Genre *</label>
+                            <input type="text" id="genre" placeholder="Crime / Drama" class="fp-input">
+                            <p id="error-genre" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label for="release_year"
+                                class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Tahun</label>
+                            <input type="number" id="release_year" placeholder="2024" class="fp-input">
+                            <p id="error-release_year" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                        </div>
+                        <div>
+                            <label for="duration_minutes" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Durasi
+                                (m)</label>
+                            <input type="number" id="duration_minutes" placeholder="120" class="fp-input">
+                            <p id="error-duration_minutes" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                        </div>
+                        <div>
+                            <label for="rating" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Rating</label>
+                            <input type="number" step="0.1" id="rating" placeholder="8.5" class="fp-input">
+                            <p id="error-rating" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="description"
+                            class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Sinopsis</label>
+                        <textarea id="description" rows="2" placeholder="Ringkasan cerita atau konten..."
+                            class="fp-input"></textarea>
+                        <p id="error-description" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                    </div>
+
+                    <!-- Cover Upload Zone (FormData) -->
+                    <div class="space-y-1.5">
+                        <label for="cover" class="block text-xs font-medium text-[#CCCCCC]">Cover Poster (JPG, PNG,
+                            WEBP, maks 2MB)</label>
+                        <div id="dropzone" class="upload-dropzone p-4 text-center cursor-pointer"
+                            onclick="document.getElementById('cover').click()">
+                            <input type="file" id="cover" accept="image/jpeg,image/png,image/webp" class="hidden"
+                                onchange="handleFileSelect(this.files[0])">
+                            <div id="previewContainer" class="hidden space-y-2.5">
+                                <img id="coverPreview" src="" alt="Preview cover"
+                                    class="w-32 aspect-[2/3] mx-auto object-cover rounded-md border border-white/15">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span id="coverFileName" class="text-[#E8CA89] truncate max-w-[200px]"></span>
+                                    <button type="button" onclick="event.stopPropagation(); clearCoverInput()"
+                                        class="text-[#FCA5A5] hover:underline">Hapus File</button>
+                                </div>
+                            </div>
+                            <div id="uploadPlaceholder" class="py-4 space-y-1">
+                                <p class="text-xs font-medium text-[#D4AF65]">Klik untuk memilih file atau seret gambar
+                                    ke sini</p>
+                                <p class="text-[11px] text-[#A3A3A3]">Dikirim menggunakan FormData ke storage publik API
+                                </p>
+                            </div>
+                        </div>
+                        <p id="error-cover" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-gold w-full text-xs">
+                        <span>Simpan Konten</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Daftar Konten Creator -->
+            <section class="lg:col-span-7 fp-panel p-6 md:p-7 rounded-xl space-y-5">
+                <div class="flex items-center justify-between border-b border-white/[0.08] pb-3.5">
+                    <div>
+                        <h2 class="text-xl font-semibold text-[#F5F5F5]">
+                            Daftar <span class="font-display italic font-medium text-gold-gradient">Konten
+                                Katalog</span>
+                        </h2>
+                        <p class="text-xs text-[#A3A3A3] mt-0.5">Perubahan langsung sinkron dengan halaman utama.</p>
+                    </div>
+                    <button type="button" onclick="loadCreatorMedia()"
+                        class="btn-ghost text-xs font-medium min-h-[40px]">
+                        Segarkan
+                    </button>
+                </div>
+
+                <div id="creatorMediaList" class="space-y-3.5"></div>
+            </section>
+        </div>
+    </main>
+
+    <div id="toast" class="hidden"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // Route Guard: cegah akses tanpa login atau oleh role user
+        (function routeGuard() {
+            if (!AuthStore.isLoggedIn()) {
+                sessionStorage.setItem('fp_auth_alert', 'Silakan masuk terlebih dahulu untuk membuka Creator Studio.');
+                window.location.href = 'login.html';
+                return;
+            }
+            if (!AuthStore.isCreator()) {
+                sessionStorage.setItem('fp_auth_alert', 'Akses ditolak. Halaman Creator Studio hanya tersedia untuk pengguna dengan role Creator.');
+                window.location.href = 'login.html';
+                return;
+            }
+            document.addEventListener('DOMContentLoaded', () => {
+                document.getElementById('studioWrapper').classList.remove('hidden');
+                setupDropzone();
+                loadCreatorMedia();
+            });
+        })();
+
+        function setupDropzone() {
+            const dz = document.getElementById('dropzone');
+            ['dragenter', 'dragover'].forEach(evt => {
+                dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.add('drag-over'); });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.remove('drag-over'); });
+            });
+            dz.addEventListener('drop', e => {
+                const file = e.dataTransfer.files[0];
+                if (file) {
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    document.getElementById('cover').files = dt.files;
+                    handleFileSelect(file);
+                }
+            });
+        }
+
+        function handleFileSelect(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('coverPreview').src = e.target.result;
+                document.getElementById('coverFileName').textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+                document.getElementById('previewContainer').classList.remove('hidden');
+                document.getElementById('uploadPlaceholder').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearCoverInput() {
+            document.getElementById('cover').value = '';
+            document.getElementById('coverPreview').src = '';
+            document.getElementById('coverFileName').textContent = '';
+            document.getElementById('previewContainer').classList.add('hidden');
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+        }
+
+        function clearFieldErrors() {
+            ['title', 'type', 'genre', 'release_year', 'duration_minutes', 'rating', 'description', 'cover'].forEach(f => {
+                const input = document.getElementById(f);
+                const err = document.getElementById(`error-${f}`);
+                if (input) input.classList.remove('is-invalid');
+                if (err) { err.textContent = ''; err.classList.add('hidden'); }
+            });
+            document.getElementById('formAlert').classList.add('hidden');
+        }
+
+        function resetForm() {
+            document.getElementById('mediaForm').reset();
+            document.getElementById('edit_id').value = '';
+            document.getElementById('formTitle').innerHTML = 'Tambah <span class="font-display italic font-medium text-gold-gradient">Konten Baru</span>';
+            document.getElementById('submitBtn').innerHTML = '<span>Simpan Konten</span>';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            clearCoverInput();
+            clearFieldErrors();
+        }
+
+        async function loadCreatorMedia() {
+            const list = document.getElementById('creatorMediaList');
+            const errBanner = document.getElementById('studioErrorBanner');
+            errBanner.classList.add('hidden');
+
+            list.innerHTML = `
+                <div class="py-12 text-center text-xs text-[#A3A3A3] flex items-center justify-center gap-3">
+                    <span class="spinner"></span><span>Memuat konten Creator Studio...</span>
+                </div>
+            `;
+
+            const { ok, status, data } = await apiFetch('/creator/media?per_page=30');
+            if (status === 401) return;
+
+            if (status === 403) {
+                errBanner.textContent = data.message || 'Akses ditolak (403). Akun Anda tidak memiliki role Creator di server.';
+                errBanner.classList.remove('hidden');
+                list.innerHTML = '';
+                return;
+            }
+
+            if (!ok) {
+                list.innerHTML = `
+                    <div class="border border-[#EF4444]/40 bg-[#191213] p-6 text-center space-y-3 rounded-lg">
+                        <p class="text-xs text-[#FEE2E2]">${escapeHtml(data.message || 'Gagal memuat data konten.')}</p>
+                        <button type="button" onclick="loadCreatorMedia()" class="btn-ghost text-xs font-medium">Coba Lagi</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const items = data.data || [];
+            document.getElementById('statTotal').textContent = items.length;
+            document.getElementById('statMovies').textContent = items.filter(i => i.type === 'Movie').length;
+            document.getElementById('statSeries').textContent = items.filter(i => i.type === 'Series').length;
+            document.getElementById('statAnime').textContent = items.filter(i => i.type === 'Anime').length;
+
+            if (items.length === 0) {
+                list.innerHTML = `
+                    <div class="border border-white/[0.08] bg-[#111111] p-8 text-center space-y-1.5 rounded-lg">
+                        <p class="text-sm text-[#F5F5F5] font-medium">Belum ada konten di katalog.</p>
+                        <p class="text-xs text-[#A3A3A3]">Gunakan formulir di sebelah kiri untuk menambahkan media pertama Anda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = items.map(m => {
+                const safeTitle = escapeHtml(m.title);
+                const thumbFallback = `<div class="w-16 h-24 bg-[#111111] border border-white/[0.08] rounded-md flex items-center justify-center text-[10px] text-[#737373] italic font-display shrink-0 ${m.cover_url ? 'hidden' : ''}">No Cover</div>`;
+                const thumb = m.cover_url
+                    ? `<img src="${escapeHtml(m.cover_url)}" alt="Cover ${safeTitle}" class="w-16 h-24 object-cover rounded-md border border-white/[0.08] shrink-0" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">${thumbFallback}`
+                    : thumbFallback;
+
+                const safeJson = encodeURIComponent(JSON.stringify(m));
+
+                return `
+                    <article class="bg-[#121212] border border-white/[0.07] hover:border-[#D4AF65]/40 p-3.5 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
+                        <div class="flex items-start gap-3.5 min-w-0">
+                            ${thumb}
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 bg-[#D4AF65]/12 border border-[#D4AF65]/35 text-[#D4AF65] rounded">${escapeHtml(m.type)}</span>
+                                    <span class="text-xs font-semibold text-[#D4AF65] tabular-nums">${Number(m.rating || 0).toFixed(1)} / 10</span>
+                                </div>
+                                <h3 class="font-display text-xl italic text-[#F5F5F5] truncate">${safeTitle}</h3>
+                                <p class="text-xs text-[#A3A3A3]">${escapeHtml(m.genre)}${m.release_year ? ' &middot; ' + escapeHtml(m.release_year) : ''}</p>
+                                ${m.cover_url ? `<a href="${escapeHtml(m.cover_url)}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-medium text-[#D4AF65] hover:text-[#E8CA89] hover:underline pt-0.5">Buka URL Poster</a>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                            <button type="button" onclick="startEdit('${safeJson}')" class="btn-ghost text-xs font-medium min-h-[38px] px-3.5">Edit</button>
+                            <button type="button" onclick="deleteCreatorMedia(${m.id}, '${safeTitle.replace(/'/g, "\\'")}', this)" class="btn-danger text-xs font-medium min-h-[38px] px-3.5">Hapus</button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function startEdit(encodedMedia) {
+            const m = JSON.parse(decodeURIComponent(encodedMedia));
+            clearFieldErrors();
+            clearCoverInput();
+
+            document.getElementById('edit_id').value = m.id;
+            document.getElementById('title').value = m.title || '';
+            document.getElementById('type').value = m.type || 'Movie';
+            document.getElementById('genre').value = m.genre || '';
+            document.getElementById('release_year').value = m.release_year || '';
+            document.getElementById('duration_minutes').value = m.duration_minutes || '';
+            document.getElementById('rating').value = m.rating ?? '';
+            document.getElementById('description').value = m.description || '';
+
+            if (m.cover_url) {
+                document.getElementById('coverPreview').src = m.cover_url;
+                document.getElementById('coverFileName').textContent = 'Cover saat ini (pilih file baru untuk mengganti)';
+                document.getElementById('previewContainer').classList.remove('hidden');
+                document.getElementById('uploadPlaceholder').classList.add('hidden');
+            }
+
+            document.getElementById('formTitle').innerHTML = 'Edit <span class="font-display italic font-medium text-gold-gradient">Konten</span>';
+            document.getElementById('submitBtn').innerHTML = '<span>Perbarui Konten</span>';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function submitMedia(e) {
+            e.preventDefault();
+            clearFieldErrors();
+
+            const editId = document.getElementById('edit_id').value;
+            const btn = document.getElementById('submitBtn');
+            const alertBox = document.getElementById('formAlert');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span><span class="spinner"></span>Mengirim...</span>';
+
+            const formData = new FormData();
+            formData.append('title', document.getElementById('title').value.trim());
+            formData.append('type', document.getElementById('type').value);
+            formData.append('genre', document.getElementById('genre').value.trim());
+
+            const year = document.getElementById('release_year').value;
+            const duration = document.getElementById('duration_minutes').value;
+            const rating = document.getElementById('rating').value;
+            const desc = document.getElementById('description').value.trim();
+            const coverFile = document.getElementById('cover').files[0];
+
+            if (year) formData.append('release_year', year);
+            if (duration) formData.append('duration_minutes', duration);
+            if (rating !== '') formData.append('rating', rating);
+            if (desc) formData.append('description', desc);
+            if (coverFile) formData.append('cover', coverFile);
+
+            let endpoint = '/creator/media';
+            if (editId) {
+                endpoint = `/creator/media/${editId}`;
+                formData.append('_method', 'PATCH');
+            }
+
+            const { ok, status, data } = await apiFetch(endpoint, {
+                method: 'POST',
+                body: formData
+            });
+
+            btn.disabled = false;
+            btn.innerHTML = `<span>${editId ? 'Perbarui Konten' : 'Simpan Konten'}</span>`;
+
+            if (status === 401) return;
+
+            if (!ok) {
+                if (data.errors) {
+                    Object.entries(data.errors).forEach(([field, msgs]) => {
+                        const input = document.getElementById(field);
+                        const errEl = document.getElementById(`error-${field}`);
+                        if (input) input.classList.add('is-invalid');
+                        if (errEl) { errEl.textContent = msgs[0]; errEl.classList.remove('hidden'); }
+                    });
+                }
+                alertBox.className = 'p-3.5 text-xs rounded-md border bg-[#1D1113] border-[#EF4444]/80 text-[#FEE2E2] leading-relaxed';
+                alertBox.textContent = data.message || 'Gagal menyimpan konten. Periksa kembali input Anda.';
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            showToast(data.message || 'Konten berhasil disimpan.');
+            resetForm();
+            loadCreatorMedia();
+        }
+
+        async function deleteCreatorMedia(id, title, btn) {
+            if (!confirm(`Yakin ingin menghapus "${title}" dari katalog FlipPlay?`)) return;
+            if (btn) { btn.disabled = true; btn.textContent = 'Menghapus...'; }
+
+            const { ok, status, data } = await apiFetch(`/creator/media/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (status === 401) return;
+
+            if (ok) {
+                showToast(data.message || 'Konten berhasil dihapus.');
+                loadCreatorMedia();
+            } else {
+                if (btn) { btn.disabled = false; btn.textContent = 'Hapus'; }
+                showToast(data.message || 'Gagal menghapus konten.', 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

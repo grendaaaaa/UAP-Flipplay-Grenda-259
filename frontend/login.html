@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk | FlipPlay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-cinema-page flex flex-col">
+
+    <!-- Full-Bleed Cinema Poster Mosaic Wall (Populated from Official API Posters) -->
+    <div id="authPosterWall" class="auth-poster-wall" aria-hidden="true">
+        <img src="https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_UX600_.jpg"
+            alt="">
+        <img src="https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_UX600_.jpg"
+            alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/501/1253519.jpg" alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/632/1582290.jpg" alt="">
+        <img src="https://m.media-amazon.com/images/M/MV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGJhXkEyXkFqcGc@._V1_UX600_.jpg"
+            alt="">
+        <img src="https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_UX600_.jpg"
+            alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/479/1198409.jpg" alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/595/1489169.jpg" alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/563/1409008.jpg" alt="">
+        <img src="https://m.media-amazon.com/images/M/MV5BN2JkMDc5MGQtZjg3YS00NmFiLWIyZmQtZTJmNTM5MjVmYTQ4XkEyXkFqcGc@._V1_UX600_.jpg"
+            alt="">
+        <img src="https://static.tvmaze.com/uploads/images/original_untouched/506/1265637.jpg" alt="">
+        <img src="https://m.media-amazon.com/images/M/MV5BYjk1Y2U4MjQtY2ZiNS00OWQyLWI3MmYtZWUwNmRjYWRiNWNhXkEyXkFqcGc@._V1_UX600_.jpg"
+            alt="">
+    </div>
+    <div class="auth-wall-scrim" aria-hidden="true"></div>
+
+    <!-- Minimalist Navbar -->
+    <header class="fp-navbar sticky top-0 z-40">
+        <div
+            class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-[72px] flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-3 shrink-0">
+                <span
+                    class="font-display text-2xl md:text-3xl italic font-semibold text-gold-gradient tracking-tight">FlipPlay</span>
+            </a>
+            <nav id="nav-actions" class="hidden md:flex items-center gap-5" aria-label="Navigasi utama"></nav>
+            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()"
+                class="md:hidden btn-ghost px-3 min-h-[44px] min-w-[44px]" aria-label="Buka menu navigasi"
+                aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                    aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#0E0E0E] px-5 py-4">
+            <div id="mobile-nav-actions" class="flex flex-col gap-2"></div>
+        </div>
+    </header>
+
+    <!-- Centered Netflix-Style Auth Card -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-12">
+        <div class="auth-card w-full max-w-[440px] rounded-2xl p-7 sm:p-9 space-y-6">
+            <div class="space-y-1.5">
+                <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF65]">Akses Member</p>
+                <h1 class="text-3xl font-semibold text-[#F5F5F5] tracking-tight">
+                    Masuk ke <span class="font-display italic font-medium text-gold-gradient">FlipPlay</span>
+                </h1>
+                <p class="text-xs text-[#A3A3A3]">Lanjutkan koleksi tontonan Anda atau kelola katalog di Creator Studio.
+                </p>
+            </div>
+
+            <!-- Alert sesi berakhir / registrasi sukses -->
+            <div id="authAlert" class="hidden p-3.5 text-xs rounded-lg border leading-relaxed" role="alert"></div>
+
+            <form id="loginForm" novalidate onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label for="email" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Email</label>
+                    <input type="email" id="email" autocomplete="email" placeholder="nama@email.com" class="fp-input">
+                    <p id="error-email" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-medium text-[#CCCCCC] mb-1.5">Password</label>
+                    <input type="password" id="password" autocomplete="current-password"
+                        placeholder="Masukkan password Anda" class="fp-input">
+                    <p id="error-password" class="hidden text-xs text-[#FCA5A5] mt-1"></p>
+                </div>
+
+                <button type="submit" id="loginBtn" class="btn-gold w-full text-xs mt-1">
+                    <span>Masuk Sekarang</span>
+                </button>
+            </form>
+
+            <!-- Akun Demo Cepat (Seeder) -->
+            <div class="pt-4 border-t border-white/[0.08] space-y-3">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-semibold uppercase tracking-[0.14em] text-[#D4AF65]">Akun Demo Cepat</span>
+                    <span class="text-[#737373]">Password: <code class="text-[#CCCCCC]">password123</code></span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="fillDemo('budi@flipplay.local')"
+                        class="text-left p-3 rounded-lg bg-[#121212] border border-white/[0.09] hover:border-[#D4AF65]/55 transition-colors cursor-pointer">
+                        <span class="block text-xs font-semibold text-[#F5F5F5]">Creator Studio</span>
+                        <span class="block text-[11px] text-[#A3A3A3] truncate mt-0.5">budi@flipplay.local</span>
+                    </button>
+                    <button type="button" onclick="fillDemo('siti@flipplay.local')"
+                        class="text-left p-3 rounded-lg bg-[#121212] border border-white/[0.09] hover:border-[#D4AF65]/55 transition-colors cursor-pointer">
+                        <span class="block text-xs font-semibold text-[#F5F5F5]">User Kolektor</span>
+                        <span class="block text-[11px] text-[#A3A3A3] truncate mt-0.5">siti@flipplay.local</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-white/[0.08] text-center text-xs text-[#A3A3A3]">
+                Baru di FlipPlay?
+                <a href="register.html"
+                    class="text-[#D4AF65] hover:text-[#E8CA89] font-semibold hover:underline ml-1">Daftar akun
+                    sekarang</a>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="hidden"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (AuthStore.isLoggedIn()) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const alertBox = document.getElementById('authAlert');
+            const alertMsg = sessionStorage.getItem('fp_auth_alert');
+            const successMsg = sessionStorage.getItem('fp_auth_success');
+
+            if (alertMsg) {
+                alertBox.className = 'p-3.5 text-xs rounded-lg border bg-[#1D1113] border-[#EF4444]/80 text-[#FEE2E2] leading-relaxed';
+                alertBox.textContent = alertMsg;
+                alertBox.classList.remove('hidden');
+                sessionStorage.removeItem('fp_auth_alert');
+            } else if (successMsg) {
+                alertBox.className = 'p-3.5 text-xs rounded-lg border bg-[#191919] border-[#D4AF65]/60 text-[#E8CA89] leading-relaxed';
+                alertBox.textContent = successMsg;
+                alertBox.classList.remove('hidden');
+                sessionStorage.removeItem('fp_auth_success');
+            }
+        });
+
+        function fillDemo(email) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = 'password123';
+            clearFieldErrors();
+        }
+
+        function clearFieldErrors() {
+            ['email', 'password'].forEach(field => {
+                const input = document.getElementById(field);
+                const err = document.getElementById(`error-${field}`);
+                if (input) input.classList.remove('is-invalid');
+                if (err) { err.textContent = ''; err.classList.add('hidden'); }
+            });
+            document.getElementById('authAlert').classList.add('hidden');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            clearFieldErrors();
+
+            const btn = document.getElementById('loginBtn');
+            const alertBox = document.getElementById('authAlert');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span><span class="spinner"></span>Memproses...</span>';
+
+            const { ok, data } = await apiFetch('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({
+                    email: document.getElementById('email').value.trim(),
+                    password: document.getElementById('password').value
+                })
+            });
+
+            if (!ok) {
+                if (data.errors) {
+                    Object.entries(data.errors).forEach(([field, msgs]) => {
+                        const input = document.getElementById(field);
+                        const errEl = document.getElementById(`error-${field}`);
+                        if (input) input.classList.add('is-invalid');
+                        if (errEl) { errEl.textContent = msgs[0]; errEl.classList.remove('hidden'); }
+                    });
+                }
+                alertBox.className = 'p-3.5 text-xs rounded-lg border bg-[#1D1113] border-[#EF4444]/80 text-[#FEE2E2] leading-relaxed';
+                alertBox.textContent = data.message || 'Login gagal. Periksa email dan password Anda.';
+                alertBox.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerHTML = '<span>Masuk Sekarang</span>';
+                return;
+            }
+
+            AuthStore.setSession(data.token, data.user);
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>
